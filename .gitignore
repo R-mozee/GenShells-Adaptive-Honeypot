@@ -9,3 +9,9 @@ host_key*
 host_key.rsa
 logs/
 exclude_tokens.txt
+.claude/private-ops.md
+.claude/settings.local.json
+.claude/private-ops.md
+.claude/settings.local.json
+.claude/private-ops.md
+.claude/settings.local.json
