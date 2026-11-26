@@ -123,7 +123,7 @@ def handle_exec(chan, server, ip, src_port, logger):
     # answer the whole thing coherently.
     cmd = server.exec_command or ""
     predicted = predictor.update(cmd)
-    result = engine.respond(cmd, state, predicted_intent=predicted)
+    result = engine.respond(cmd, state, predicted_intent=predicted, exec_mode=True)
 
     rec.commands.append(vars(CommandRecord(
         seq=0, raw=cmd, normalized=cmd.strip(), t_offset_ms=0, delta_ms=0,
