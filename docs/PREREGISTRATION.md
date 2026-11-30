@@ -1,51 +1,100 @@
-# Pre-registration — GenShells field experiment
+# Pre-registration: GenShells field experiment (v2)
 
-> Commit this file to git **before** the main deployment starts and never edit
-> the hypotheses afterward. Reviewers treat a pre-registered honeypot study far
-> more favourably, and it protects you from the "you fished for a p-value"
-> critique. Record the git commit hash + date here once frozen.
+**Frozen on:** Friday 27 November 2026 (UTC date of the freeze commit).
+**Freeze commit:** the git tag `prereg-freeze`; its hash is recorded in `docs/OPS_LOG.md`
+(a hash cannot be written inside the file it identifies).
+**Pilot:** 22 Nov 2026 to the arm switch, arm B only.
+**Main capture:** 21 days (504 hours) starting at the arm switch. The switch time (UTC and epoch
+seconds) is recorded in `docs/OPS_LOG.md`. Planned end: Friday 18 December 2026.
 
-**Frozen on:** __________  **Commit:** __________
+After this file is committed and tagged, the hypotheses, primary metrics and analysis rules below are not
+edited. Anything that changes later is added to the "Deviations" section at the end, with its date.
 
-## Research questions & hypotheses
-- **RQ1 (fidelity/cost):** Small local models (Phi-3-class, ≤4B, quantised) on
-  an M2 reach shell-fidelity within X% of a larger reference model at Y× lower
-  latency.
-  - H1: median character-break rate of Phi-3 ≤ 10% on the command battery.
-- **RQ2 (early intent):** Session tactic is predictable from the first command
-  + pre-auth features.
-  - H2: macro-F1(early) ≥ 0.60, and macro-F1(full) > macro-F1(early).
-  - H2b (leakage): behaviour-only ablation retains ≥ 80% of full macro-F1.
-- **RQ3 (adaptation effect):** Intent-conditioned deception (arm C) increases
-  engagement vs generative (B) and static (A).
-  - H3a: mean commands/session C > B > A (Kruskal-Wallis p < 0.05).
-  - H3b: second-stage payload-retrieval rate C > A (two-proportion, p < 0.05).
-  - H3c: 7-day return rate C ≥ A.
+## What was already known at the freeze (disclosure)
+The pilot ran in arm B only, so no between-arm outcome has been seen. Descriptive facts seen before the
+freeze, from 5.5 days of pilot data (own sessions excluded): about 1,880 sessions from 191 unique IP
+tokens; about 62% `exec` and 38% `shell` sessions (shell sessions had a median of 2 commands); the 5 most
+active IP tokens produced 59% of sessions; 149 of 191 IP tokens appeared in only one session; about 91% of
+sessions came from one client family (`SSH-2.0-Go`).
+
+## Research questions and hypotheses
+- **RQ1 (fidelity/cost):** Small local models (Phi-3-class, up to 4B parameters, quantised) on an M2 reach
+  shell fidelity within X% of a larger reference model at Y times lower latency.
+  - H1: median character-break rate of Phi-3 is at most 10% on the command battery.
+  - *Status: RQ1 was a lab benchmark completed before this freeze and is not part of the field
+    experiment. H1 as written was not supported (Phi-3 18.7%, 95% CI 11.5-28.9). Qwen2.5-3B (0%, CI 0-4.9)
+    is the production model. RQ1 is reported descriptively, not as a confirmatory test.*
+- **RQ2 (early intent):** Session tactic is predictable from the first command and pre-auth features.
+  - H2: macro-F1(early) is at least 0.60, and macro-F1(full) is greater than macro-F1(early).
+  - H2b (leakage): the behaviour-only ablation retains at least 80% of full macro-F1.
+- **RQ3 (adaptation effect):** Intent-conditioned deception (arm C) increases engagement versus generative
+  (B) and static (A).
+  - H3a: commands per session C > B > A (Kruskal-Wallis p < 0.05).
+  - H3b: second-stage payload-retrieval rate C > A (two-proportion test, p < 0.05).
+  - H3c: 7-day return rate C is at least A.
 
 ## Design
-- Three arms A/B/C; assignment = `HMAC(salt, IP) mod 3` (see `arms.py`), so a
-  returning IP is always in the same arm. Unit of analysis = **session**;
-  unit of independence = **IP token** (cluster-robust where needed).
-- Duration: **28 days** continuous, after a 7-day pilot (arm B only) used to
-  finalise the labeling guide. Stop only for safety, never for a result.
+- Three arms, assigned per source IP: `HMAC(salt, IP) mod 3` (see `src/arms.py`), so a returning IP always
+  sees the same arm. The salt is fixed for the whole experiment and is never changed.
+- **Arm A (static):** the deterministic command table only. A command outside the table returns
+  `<command>: command not found`. **Arm B (generative):** deterministic table, then the local LLM
+  (Qwen2.5-3B) with no intent hint. **Arm C (adaptive):** like B, with the intent predicted so far in the
+  session passed to the model. In every arm, a command that does not exist on the emulated host returns
+  bash's own `command not found` and never reaches the LLM.
+- **Unit of analysis is the IP token.** Traffic is highly concentrated, so sessions from one IP are not
+  independent. Primary tests use one value per IP token (defined per metric below). Session-level analyses
+  are secondary and use a cluster bootstrap by IP token.
+- **Pilot-exposed IPs:** an IP token with any session before the arm switch has seen arm B and may land in
+  A or C afterwards. These IPs are excluded from the primary arm comparison and analysed as a sensitivity
+  analysis. A session belongs to the main capture if its start time is at or after the switch time.
+- **Duration:** 21 days continuous after the switch. Stop only for safety, never because of a result.
+- **No attacker-visible change after the freeze:** responses, arm assignment, salt, and timing do not
+  change. Only fixes for crashes or safety problems are allowed, and each is logged in `docs/OPS_LOG.md`.
+
+## Expected sample and what happens if it is small
+Pilot arrivals were roughly 20 to 90 new IP tokens per day (3, 13, 10, 21, 94, then 50 on a part day). At
+that rate 21 days would give about 400 to 1,900 unique IPs, or about 140 to 630 per arm. If any arm has
+fewer than 100 unique IP tokens at day 21, the RQ3 results are reported as exploratory and underpowered.
+The capture is not extended to chase significance.
 
 ## Primary metrics (locked)
-| Metric | Definition | Test |
+| Metric | Per-IP value | Test |
 |---|---|---|
-| commands/session | count of accepted commands | Kruskal-Wallis + pairwise MWU, rank-biserial |
-| follow-up rate | ≥1 command after the first stage | chi-square + two-proportion z, 95% CI |
-| 2nd-stage URL rate | session logs ≥1 new payload URL (never fetched) | chi-square |
-| 7-day return rate | same IP token seen ≥24h later | chi-square |
-| char-break rate | LLM outputs filtered by `llm_client` | descriptive, per arm/model |
-| response latency | ms per response | median + IQR, per arm |
+| commands/session | mean commands per session for that IP | Kruskal-Wallis + pairwise Mann-Whitney U, rank-biserial effect size |
+| follow-up rate | IP had at least one session with a command after the first stage (yes/no) | chi-square + two-proportion z, 95% CI |
+| 2nd-stage URL rate | IP logged at least one new payload URL (never fetched) | chi-square |
+| 7-day return rate | IP seen again at least 24 h and at most 7 days after its first session; only IPs first seen in days 1-14 of the capture | chi-square |
+| char-break rate | share of LLM outputs filtered, per arm | descriptive |
+| response latency | per-response ms | median + IQR, per arm |
 
 ## Analysis rules
-- Non-parametric tests for counts (skewed). Report effect sizes + 95% CIs, not
-  just p-values. Bonferroni-correct the pairwise arm comparisons.
-- Exclude sessions from your own probes/monitoring IP (allowlist file).
-- Pre-declared subgroup: bot (exec, sub-second) vs interactive (pty) sessions.
+- Non-parametric tests for counts. Report effect sizes and 95% CIs, not just p-values. Bonferroni-correct the
+  pairwise arm comparisons.
+- Exclude the researcher's own sessions: username `veeratest` and the tokens in `exclude_tokens.txt`
+  (applied with `analysis/filter_own_sessions.py`).
+- Pre-declared subgroup: exec (non-interactive) versus shell sessions.
+- Pre-declared sensitivity analyses: (a) drop the 5 most active IP tokens in each arm; (b) include
+  pilot-exposed IPs.
+- Primary comparisons use the main-capture sessions of IPs not seen in the pilot.
 
 ## What would falsify the thesis
-If arm C shows **no** improvement over B on any primary metric, that is a
-publishable negative result ("intent-conditioning does not change bot
-behaviour") — write it up as such rather than hunting for significance.
+If arm C shows no improvement over B on any primary metric, that is a publishable negative result
+("intent-conditioning does not change bot behaviour"). It is written up as such rather than hunting for
+significance.
+
+## Data handling
+Source IPs are stored as a keyed hash. Attempted passwords are stored only as a keyed hash and a length
+(plaintext passwords were removed from the pilot log on 26 Nov 2026). Raw commands are stored as sent and
+are scrubbed before any dataset release. The honeypot never executes or downloads anything an attacker
+sends, and its outbound network access is blocked.
+
+## Deviations from the original template (v1)
+- Duration 28 days changed to 21 (deadline for the paper, 31 Dec 2026).
+- Pilot 7 days changed to about 5.5 days (22 Nov to the switch).
+- Unit of analysis changed from session to IP token (concentration of traffic seen in the pilot; the
+  pilot showed no arm differences because only arm B ran).
+- H1 evaluated before the freeze and not supported; production model Qwen2.5-3B instead of Phi-3.
+- Pilot-exposed IPs excluded from the primary comparison.
+- 7-day return rate restricted to IPs first seen in days 1-14, to leave 7 days of follow-up.
+- Code changed during the pilot, before the freeze: on 26 Nov the unknown-command check, the prompt-line
+  filter, and password hashing were deployed (see `docs/OPS_LOG.md`).
