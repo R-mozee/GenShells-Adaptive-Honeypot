@@ -9,7 +9,8 @@ gaps in the capture can be explained in the paper.
 | 2026-11-22 | 11:49:25 | Log archived and salt rotated; test sessions removed from the dataset | None |
 | 2026-11-24 | by 01:58 | Admin sshd failed (missing /run/sshd); honeypot on port 22 kept running | None |
 | 2026-11-24 | about 11:21 | Admin sshd restored under systemd; /run/sshd made persistent at boot | None |
+| 2026-11-24 | 11:22:52 to 11:23:09 | Honeypot service restarted; cause not identified; it falls a few minutes before the package-upgrade reboot, so it may have come from the upgrade | Honeypot service down 17 s |
 | 2026-11-24 | 11:28:06 to 11:28:27 | VM rebooted after package updates | Honeypot service down 21 s |
 | 2026-11-26 | 05:33:09 to 05:38:49 | Deployed password hashing, command allowlist and prompt stripping; old logs converted | Honeypot service down 5 min 40 s | 
-| 2026-11-30 | 2026-11-30 05:14:23 | arm_mode switched from B to auto; main capture starts (epoch 1796015663); prereg-freeze 20548e4 | Honeypot restart of a few seconds |
-| 2026-11-24 | 11:22:52 to 11:23:09 | Honeypot service restarted; cause not identified (before the package update) | Honeypot service down 17 s |
+| 2026-11-26 | 06:20:21 | Honeypot service restarted; cause not identified | Honeypot service down under 1 s |
+| 2026-11-30 | 05:14:23 | arm_mode switched from B to auto; main capture starts (epoch 1796015663); prereg-freeze 20548e4 | Honeypot restart of a few seconds |
