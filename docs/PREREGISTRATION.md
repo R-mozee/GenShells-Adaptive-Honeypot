@@ -98,3 +98,4 @@ sends, and its outbound network access is blocked.
 - 7-day return rate restricted to IPs first seen in days 1-14, to leave 7 days of follow-up.
 - Code changed during the pilot, before the freeze: on 26 Nov the unknown-command check, the prompt-line
   filter, and password hashing were deployed (see `docs/OPS_LOG.md`).
+- 2026-11-30: the arm switch (capture start) happened at 05:14:23 UTC on 30 Nov 2026, not on 27 Nov. The 21-day capture ends Monday 21 Dec 2026, 05:14 UTC. The planned end date of 18 Dec in this file no longer applies.
