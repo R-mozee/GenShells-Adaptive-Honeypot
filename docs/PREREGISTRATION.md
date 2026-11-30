@@ -99,3 +99,4 @@ sends, and its outbound network access is blocked.
 - Code changed during the pilot, before the freeze: on 26 Nov the unknown-command check, the prompt-line
   filter, and password hashing were deployed (see `docs/OPS_LOG.md`).
 - 2026-11-30: the arm switch (capture start) happened at 05:14:23 UTC on 30 Nov 2026, not on 27 Nov. The 21-day capture ends Monday 21 Dec 2026, 05:14 UTC. The planned end date of 18 Dec in this file no longer applies.
+- 2026-11-30 (clarification): the freeze commit (tag prereg-freeze, 20548e4) was made at 10:42:53 +05:30 on 30 Nov 2026 (05:12:53 UTC), 90 seconds before the arm switch at 05:14:23 UTC. The "Frozen on" date of 27 Nov at the top of this file is wrong; the commit time governs. The pilot lasted from 22 Nov to the switch (about 8 days, not 5.5); the descriptive facts in the disclosure section come from the first 5.5 days. Arm B was the only arm throughout the pilot, so no between-arm outcome had been seen at the freeze.
