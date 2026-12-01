@@ -15,3 +15,4 @@ exclude_tokens.txt
 .claude/settings.local.json
 .claude/private-ops.md
 .claude/settings.local.json
+labeling/
