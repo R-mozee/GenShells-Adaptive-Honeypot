@@ -17,8 +17,14 @@ Protocol, fixed before the first run:
     classes only (test prevalence below 50%). The last column was ADDED AFTER the first run on k=1 and k=2,
     because Persistence is also in about 98.6% of the 2020 sessions; report it as an addition.
 
+Confidence intervals (--boot B): 95% percentile intervals from a day-block bootstrap of the test set
+(whole days are resampled with replacement, because sessions from one day come from the same bursts).
+With --boot the CSV gets two more columns (f1_lo, f1_hi) and rows for MACRO and MACRO-RARE, so write it to a
+new file, not to the one from the runs without --boot.
+
 Usage:
-  python ml/external_eval.py PATH/ssh_attacks.parquet --k 1 2 3 5 full [--sample N] [--out models/rq2_external.csv]
+  python ml/external_eval.py PATH/ssh_attacks.parquet --k 1 2 3 5 full [--sample N] [--boot 1000]
+                             [--out models/rq2_external.csv]
 """
 import argparse
 import csv
@@ -51,6 +57,7 @@ def main():
     ap.add_argument("--sample", type=int, default=0, help="random subsample for a quick test")
     ap.add_argument("--out", default=None)
     ap.add_argument("--seed", type=int, default=42)
+    ap.add_argument("--boot", type=int, default=0, help="bootstrap resamples for 95%% CIs (0 = off)")
     args = ap.parse_args()
 
     df = pd.read_parquet(args.parquet)
@@ -67,6 +74,23 @@ def main():
     print("classes skipped (support below %d in train or test): %s" % (
         MIN_SUPPORT, {c: (int(Y[c][train].sum()), int(Y[c][~train].sum())) for c in classes if c not in scored}))
     print("test support:", {c: int(Y[c][~train].sum()) for c in scored})
+    nday, boot_idx, dcode = 0, None, None
+    if args.boot:
+        day = ts[~train].dt.strftime("%Y-%m-%d").to_numpy()
+        _, dcode = np.unique(day, return_inverse=True)
+        nday = int(dcode.max()) + 1
+        boot_idx = np.random.default_rng(args.seed).integers(0, nday, size=(args.boot, nday))
+        print("bootstrap: %d resamples over %d test days" % (args.boot, nday))
+
+    def day_counts(y, p):
+        return (np.bincount(dcode, weights=(y & p), minlength=nday),
+                np.bincount(dcode, weights=((1 - y) & p), minlength=nday),
+                np.bincount(dcode, weights=(y & (1 - p)), minlength=nday))
+
+    def f1_boot(counts):
+        tp, fp, fn = (a[boot_idx].sum(axis=1) for a in counts)
+        d = 2 * tp + fp + fn
+        return np.where(d > 0, 2 * tp / np.maximum(d, 1), 0.0)
 
     rows = []
     for k in args.k:
@@ -108,15 +132,29 @@ def main():
             macro_rare = float(np.mean(rv)) if rv else float("nan")
             print("%-9s" % m + "".join("%18.3f" % f1s[c] for c in scored)
                   + "%10.3f %12.3f %12.3f" % (macro, macro_nd, macro_rare))
-            for c in scored:
-                rows.append([k, m, c, int(Y[c][~train].sum()), round(f1s[c], 4)])
+            if args.boot:
+                fb = {c: f1_boot(day_counts(Y[c][~train], preds[m][c])) for c in scored}
+                mb = np.mean([fb[c] for c in scored], axis=0)
+                rb = np.mean([fb[c] for c in scored if c in rare], axis=0) if rare else np.zeros(args.boot)
+                ci = lambda a: tuple(np.percentile(a, [2.5, 97.5]))
+                if m == "logreg":
+                    print("  95% CI (day-block bootstrap), logreg: " + "; ".join(
+                        "%s [%.3f, %.3f]" % ((c,) + ci(fb[c])) for c in scored if c in rare)
+                        + "; macro-rare [%.3f, %.3f]" % ci(rb))
+                for c in scored:
+                    rows.append([k, m, c, int(Y[c][~train].sum()), round(f1s[c], 4)] + [round(v, 4) for v in ci(fb[c])])
+                rows.append([k, m, "MACRO", "", round(macro, 4)] + [round(v, 4) for v in ci(mb)])
+                rows.append([k, m, "MACRO-RARE", "", round(macro_rare, 4)] + [round(v, 4) for v in ci(rb)])
+            else:
+                for c in scored:
+                    rows.append([k, m, c, int(Y[c][~train].sum()), round(f1s[c], 4)])
     if args.out:
         os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
         new = not os.path.exists(args.out)
         with open(args.out, "a", newline="") as fh:
             w = csv.writer(fh)
             if new:
-                w.writerow(["k", "method", "class", "test_support", "f1"])
+                w.writerow(["k", "method", "class", "test_support", "f1"] + (["f1_lo", "f1_hi"] if args.boot else []))
             w.writerows(rows)
         print("\nappended %d rows to %s" % (len(rows), args.out))
 
