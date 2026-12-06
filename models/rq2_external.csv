@@ -1,0 +1,76 @@
+k,method,class,test_support,f1
+1,majority,Defense Evasion,114,0.0
+1,majority,Discovery,46255,0.999
+1,majority,Execution,523,0.0
+1,majority,Harmless/Other,433,0.0
+1,majority,Persistence,45680,0.9928
+1,lookup,Defense Evasion,114,0.3733
+1,lookup,Discovery,46255,0.9993
+1,lookup,Execution,523,0.0117
+1,lookup,Harmless/Other,433,0.0
+1,lookup,Persistence,45680,0.9942
+1,logreg,Defense Evasion,114,0.3813
+1,logreg,Discovery,46255,0.9983
+1,logreg,Execution,523,0.02
+1,logreg,Harmless/Other,433,0.0511
+1,logreg,Persistence,45680,0.9963
+2,majority,Defense Evasion,114,0.0
+2,majority,Discovery,46255,0.999
+2,majority,Execution,523,0.0
+2,majority,Harmless/Other,433,0.0
+2,majority,Persistence,45680,0.9928
+2,lookup,Defense Evasion,114,0.1705
+2,lookup,Discovery,46255,0.999
+2,lookup,Execution,523,0.0789
+2,lookup,Harmless/Other,433,0.0
+2,lookup,Persistence,45680,0.9965
+2,logreg,Defense Evasion,114,0.3715
+2,logreg,Discovery,46255,0.9985
+2,logreg,Execution,523,0.6021
+2,logreg,Harmless/Other,433,0.054
+2,logreg,Persistence,45680,0.9994
+3,majority,Defense Evasion,114,0.0
+3,majority,Discovery,46255,0.999
+3,majority,Execution,523,0.0
+3,majority,Harmless/Other,433,0.0
+3,majority,Persistence,45680,0.9928
+3,lookup,Defense Evasion,114,0.1138
+3,lookup,Discovery,46255,0.999
+3,lookup,Execution,523,0.041
+3,lookup,Harmless/Other,433,0.0
+3,lookup,Persistence,45680,0.9961
+3,logreg,Defense Evasion,114,0.3814
+3,logreg,Discovery,46255,0.9987
+3,logreg,Execution,523,0.6026
+3,logreg,Harmless/Other,433,0.0688
+3,logreg,Persistence,45680,0.9995
+5,majority,Defense Evasion,114,0.0
+5,majority,Discovery,46255,0.999
+5,majority,Execution,523,0.0
+5,majority,Harmless/Other,433,0.0
+5,majority,Persistence,45680,0.9928
+5,lookup,Defense Evasion,114,0.1157
+5,lookup,Discovery,46255,0.999
+5,lookup,Execution,523,0.0301
+5,lookup,Harmless/Other,433,0.0
+5,lookup,Persistence,45680,0.9959
+5,logreg,Defense Evasion,114,0.4
+5,logreg,Discovery,46255,0.9986
+5,logreg,Execution,523,0.6231
+5,logreg,Harmless/Other,433,0.0674
+5,logreg,Persistence,45680,0.9995
+full,majority,Defense Evasion,114,0.0
+full,majority,Discovery,46255,0.999
+full,majority,Execution,523,0.0
+full,majority,Harmless/Other,433,0.0
+full,majority,Persistence,45680,0.9928
+full,lookup,Defense Evasion,114,0.0
+full,lookup,Discovery,46255,0.999
+full,lookup,Execution,523,0.0
+full,lookup,Harmless/Other,433,0.0
+full,lookup,Persistence,45680,0.9928
+full,logreg,Defense Evasion,114,0.4844
+full,logreg,Discovery,46255,0.9985
+full,logreg,Execution,523,0.6557
+full,logreg,Harmless/Other,433,0.0736
+full,logreg,Persistence,45680,0.9996
