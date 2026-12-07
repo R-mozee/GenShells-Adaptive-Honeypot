@@ -1,0 +1,54 @@
+gold sessions in the labels file: 2445 | found in the log with commands: 2445
+distinct command sequences among them: 100
+classes the model is trained on: ['Defense Evasion', 'Discovery', 'Execution', 'Harmless/Other', 'Persistence']
+
+=== k=1 ===
+class               gold n   seq n |   prec    rec     F1 |   prec    rec     F1 | majority F1
+                                   | by session           | by distinct sequence |
+Defense Evasion        582       1 |  0.671  1.000  0.803 |  0.011  1.000  0.022 | 0.000
+Discovery             1696      15 |  1.000  0.003  0.006 |  1.000  0.133  0.235 | 0.819
+Execution                4       2 | not scored (fewer than 100 gold sessions); model predicts it for 79.8% of sessions
+Harmless/Other         163      82 |  0.036  0.515  0.066 |  0.143  0.037  0.058 | 0.000
+Persistence              0       0 | not scored (fewer than 100 gold sessions); model predicts it for 0.0% of sessions
+
+share of sessions predicted as each class, by kind of gold session (by session):
+gold kind                n   Defense Evasion        Discovery        Execution   Harmless/Other      Persistence
+Defense Evasion        582              100%               0%             100%             100%               0%
+Discovery             1696               12%               0%              75%             100%               0%
+Execution                4              100%               0%             100%             100%               0%
+Harmless/Other          84                0%               0%              12%             100%               0%
+Shell probe             79              100%               0%             100%               0%               0%
+
+=== k=2 ===
+class               gold n   seq n |   prec    rec     F1 |   prec    rec     F1 | majority F1
+                                   | by session           | by distinct sequence |
+Defense Evasion        582       1 |  1.000  1.000  1.000 |  1.000  1.000  1.000 | 0.000
+Discovery             1696      15 |  1.000  0.003  0.006 |  1.000  0.133  0.235 | 0.819
+Execution                4       2 | not scored (fewer than 100 gold sessions); model predicts it for 23.8% of sessions
+Harmless/Other         163      82 |  0.124  0.515  0.200 |  0.429  0.037  0.067 | 0.000
+Persistence              0       0 | not scored (fewer than 100 gold sessions); model predicts it for 3.0% of sessions
+
+share of sessions predicted as each class, by kind of gold session (by session):
+gold kind                n   Defense Evasion        Discovery        Execution   Harmless/Other      Persistence
+Defense Evasion        582              100%               0%             100%             100%               0%
+Discovery             1696                0%               0%               0%               1%               0%
+Execution                4                0%               0%               0%             100%               0%
+Harmless/Other          84                0%               0%               0%             100%              88%
+Shell probe             79                0%               0%               0%               0%               0%
+
+=== k=full ===
+class               gold n   seq n |   prec    rec     F1 |   prec    rec     F1 | majority F1
+                                   | by session           | by distinct sequence |
+Defense Evasion        582       1 |  0.000  0.000  0.000 |  0.000  0.000  0.000 | 0.000
+Discovery             1696      15 |  1.000  0.350  0.518 |  1.000  0.400  0.571 | 0.819
+Execution                4       2 | not scored (fewer than 100 gold sessions); model predicts it for 24.8% of sessions
+Harmless/Other         163      82 |  0.851  0.454  0.592 |  0.400  0.024  0.046 | 0.000
+Persistence              0       0 | not scored (fewer than 100 gold sessions); model predicts it for 3.0% of sessions
+
+share of sessions predicted as each class, by kind of gold session (by session):
+gold kind                n   Defense Evasion        Discovery        Execution   Harmless/Other      Persistence
+Defense Evasion        582                0%               0%             100%               0%               0%
+Discovery             1696                0%              35%               1%               1%               0%
+Execution                4                0%               0%               0%             100%               0%
+Harmless/Other          84                0%               0%               0%              88%              88%
+Shell probe             79                0%               0%              18%               0%               0%
