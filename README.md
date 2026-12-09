@@ -96,3 +96,11 @@ Mac, then pilot deployment. See the research plan and `docs/PREREGISTRATION.md`.
 ## Safety
 Read `docs/DEPLOYMENT.md` and `docs/ETHICS.md` **before** exposing anything to
 the internet. Never run the internet-facing node on your Mac.
+
+## Status (December 2026)
+
+- The honeypot runs on an Azure VM (CPU only) with an outbound firewall block; see `deploy/`.
+- A three-arm field experiment (static, generative, adaptive) is pre-registered and runs until 31 January 2027. Pre-registration tags: `prereg-freeze`, `prereg-amendment-1`, `prereg-amendment-fixed-end`.
+- RQ1 (local model benchmark): `ml/benchmark_models.py`, results in `models/`.
+- RQ2 (early intent) on the public SSH-Shell-Attacks dataset: `ml/external_eval.py`; transfer check: `ml/transfer_check.py`.
+- Raw session logs and labeling sheets contain attacker-typed text and are not published.
