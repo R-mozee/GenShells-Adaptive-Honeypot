@@ -1,0 +1,9 @@
+[Unit]
+Description=GenShells egress block for the genshell user
+Before=genshells.service
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/genshells-egress.sh
+[Install]
+WantedBy=multi-user.target

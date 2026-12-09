@@ -1,0 +1,22 @@
+[Unit]
+Description=GenShells honeypot
+After=network-online.target ollama.service genshells-egress.service
+Requires=genshells-egress.service
+Wants=ollama.service
+[Service]
+User=genshell
+Group=genshell
+WorkingDirectory=/opt/genshells
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/genshells/venv/bin/python -m src.honeypot
+Restart=always
+RestartSec=3
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/opt/genshells/logs
+ProtectHome=true
+PrivateTmp=true
+[Install]
+WantedBy=multi-user.target
