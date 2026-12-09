@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "GenShells: Adaptive SSH Deception and Early Intent Classification with Small Local LLMs"
+authors:
+  - family-names: "N"
+    given-names: "Veeraragavan"
+repository-code: "https://github.com/R-mozee/GenShells-Adaptive-Honeypot"
