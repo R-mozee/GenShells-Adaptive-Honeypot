@@ -114,6 +114,23 @@ succeeded: `last -n 10` and `journalctl -u ssh --since "1 day ago" --no-pager | 
 ### 10. A suspension or abuse notice from Azure
 Download a backup immediately, read the notice, tell your advisor, answer the provider, and log it.
 
+### 11. The honeypot restarts by itself at about 06:xx UTC
+Seen on 26 November, 8 December and 10 December, each under one second. Cause: the daily automatic security
+update (`unattended-upgrade`) upgraded shared libraries (for example libc6) and Ubuntu's `needrestart` helper then
+restarted services; the honeypot was stopped and started within seconds of the upgrade. The VM did not reboot.
+This is not a fault, and it does not change what attackers see. A session is written to the log when it ends, so a
+session open at that moment is lost; that affects all three arms alike.
+- Confirm a restart: `sudo journalctl -u genshells --no-pager | grep -E "Stopped|Started" | tail -n 4`.
+- Find the cause: `sudo grep -E "^Start-Date|^Upgrade:" /var/log/apt/history.log | tail -n 12` (a restart within
+  seconds of an upgrade of libc, openssl, libexpat or similar packages has this cause).
+- Add a row to `docs/OPS_LOG.md` for each one. Do not change the update settings: keeping the VM patched matters
+  more than avoiding a one-second restart.
+
+### 12. The login banner says "System restart required"
+It appears after kernel or core-library updates. Do not reboot during the capture unless safety requires it. If you
+must, choose a quiet time, run the outbound check (section 4) afterwards, and log the gap. Plan one reboot after the
+capture ends, once the data are backed up in two places.
+
 ## After any action: the log row
 Add one row to `docs/OPS_LOG.md`, with UTC times taken from the journal, then commit and push:
 ```
@@ -122,7 +139,8 @@ Add one row to `docs/OPS_LOG.md`, with UTC times taken from the journal, then co
 
 ## Weekly (Mondays, 10 minutes)
 - `gscheck`, and compare `days since the switch` with the calendar.
-- Disk, credit, and `apt list --upgradable 2>/dev/null | wc -l` (do not reboot to apply updates).
+- Disk, credit, `journalctl --disk-usage`, and `apt list --upgradable 2>/dev/null | wc -l` (do not reboot to apply updates).
+- Any restart of `genshells` since last week (section 11) is in the ops log.
 - Make sure the last three backups exist and open. Copy the newest to a second private place (an external drive).
 - Commit anything that changed in the repo.
 
