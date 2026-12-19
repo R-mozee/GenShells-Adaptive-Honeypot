@@ -2,7 +2,10 @@
 """Inter-annotator agreement for the GenShells labeling sheets.
 
 Usage:
-  python analysis/compute_agreement.py SHEET_A.csv SHEET_B.csv [DISAGREEMENTS.csv]
+  python analysis/compute_agreement.py SHEET_A.csv SHEET_B.csv [DISAGREEMENTS.csv] [--col-a labels_A] [--col-b labels_B]
+
+Use --col-a / --col-b to compare any two label columns (for example a third rater's labels_C). Both files need the
+columns `id`, `n_sessions` and the chosen label column. The label set includes `Shell probe` (guide v2).
 
 Prints, per tactic: how many rows each annotator gave it, percent agreement, and Cohen's kappa for
 present/absent. Also prints the exact-match rate of the whole label set (plain, and weighted by n_sessions),
@@ -12,18 +15,19 @@ Kappa is unreliable for a tactic that is rare or very common (the "kappa paradox
 while kappa is low). Tactics with fewer than 5 rows from either annotator are marked with * and left out of
 the average. Always read percent agreement next to kappa.
 """
+import argparse
 import csv
 import sys
 
-TACTICS = ["Discovery", "Execution", "Persistence", "Defense Evasion", "Impact", "Harmless/Other"]
+TACTICS = ["Discovery", "Execution", "Persistence", "Defense Evasion", "Impact", "Harmless/Other", "Shell probe"]
 MIN_SUPPORT = 5
 
 
-def load(path, who):
+def load(path, col):
     out = {}
     with open(path, encoding="utf-8-sig") as fh:
         for r in csv.DictReader(fh):
-            labs = frozenset(x.strip() for x in r["labels_" + who].split(";") if x.strip())
+            labs = frozenset(x.strip() for x in r[col].split(";") if x.strip())
             out[r["id"]] = (labs, int(r.get("n_sessions") or 1))
     return out
 
@@ -42,17 +46,23 @@ def kappa(a, b):
 
 
 def main():
-    a_path, b_path = sys.argv[1], sys.argv[2]
-    out_path = sys.argv[3] if len(sys.argv) > 3 else None
-    A, B = load(a_path, "A"), load(b_path, "B")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("sheet_a")
+    ap.add_argument("sheet_b")
+    ap.add_argument("out", nargs="?", default=None)
+    ap.add_argument("--col-a", default="labels_A")
+    ap.add_argument("--col-b", default="labels_B")
+    args = ap.parse_args()
+    a_path, b_path, out_path = args.sheet_a, args.sheet_b, args.out
+    A, B = load(a_path, args.col_a), load(b_path, args.col_b)
     if set(A) != set(B):
         sys.exit("The two sheets do not have the same row ids.")
     ids = sorted(A)
-    for who, d in (("A", A), ("B", B)):
+    for who, d in ((args.col_a, A), (args.col_b, B)):
         bad = {x for labs, _ in d.values() for x in labs if x not in TACTICS}
         blank = [i for i in ids if not d[i][0]]
         if bad or blank:
-            print("Annotator %s: invalid labels %s, unlabeled rows %d" % (who, sorted(bad), len(blank)))
+            print("%s: invalid labels %s, unlabeled rows %d" % (who, sorted(bad), len(blank)))
 
     print("%-18s %6s %6s %10s %8s" % ("tactic", "rows A", "rows B", "agreement", "kappa"))
     ks = []

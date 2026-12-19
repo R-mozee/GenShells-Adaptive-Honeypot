@@ -7,3 +7,4 @@
 - Candidate filter: the first version matched 99% of new shell sequences (it counted the words sh and bash) and was tightened before this draw. It is not used here (`--candidates` not set).
 - A label applies to every session in its template. Sessions in the 24 templates labeled in round 1 are planned to inherit the round-1 label as a propagated label, reported separately from hand labels and spot-checked.
 - Annotators label independently; a third rater adjudicates disagreements [TBD]. Round-1 adjudication was done by an LLM applying guide v1.
+- Annotator A for round 2 was an LLM (Claude) applying guide v2 to the 26 templates, blind to annotator B. Annotator B is a human, so round 2 measures LLM-human agreement. Disagreements are adjudicated by the first author.

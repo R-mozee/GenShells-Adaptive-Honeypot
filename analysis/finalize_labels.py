@@ -23,7 +23,7 @@ import os
 import sys
 from collections import Counter
 
-TACTICS = {"Discovery", "Execution", "Persistence", "Defense Evasion", "Impact", "Harmless/Other"}
+TACTICS = {"Discovery", "Execution", "Persistence", "Defense Evasion", "Impact", "Harmless/Other", "Shell probe"}
 OWN_USERS = {"veeratest"}
 
 
@@ -43,7 +43,7 @@ def load(path, who):
 
 def check(rid, labs):
     bad = labs - TACTICS
-    if bad or not labs or ("Harmless/Other" in labs and len(labs) > 1):
+    if bad or not labs or ("Harmless/Other" in labs and len(labs) > 1) or {"Harmless/Other", "Shell probe"} <= labs:
         sys.exit("Row %s has invalid labels: %s" % (rid, sorted(labs)))
 
 
